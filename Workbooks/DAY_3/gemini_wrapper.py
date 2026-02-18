@@ -62,10 +62,10 @@ class GeminiWrapper:
         # Get API key
         # ✏️ FILL IN: Replace ___ so it uses api_key if given, otherwise reads GEMINI_API_KEY from environment
         # 💡 HINT: use "or"  →  self.api_key = api_key or os.getenv('GEMINI_API_KEY')
-        self.api_key = ___
+        self.api_key =os.getenv('GEMINI_API_KEY')
         # ✏️ FILL IN: Replace ___ with the condition that checks the key is missing
         # 💡 HINT: not self.api_key  → True when api_key is None or empty
-        if ___:
+        if not self.api_key:
             raise ValueError(
                 "No Gemini API key provided.\n"
                 "Either pass api_key parameter or set GEMINI_API_KEY environment variable.\n"
@@ -76,7 +76,7 @@ class GeminiWrapper:
         # google.genai uses a Client; there is no global configure()
         # ✏️ FILL IN: Replace ___ with genai.Client(api_key=self.api_key)
         # 💡 HINT: This creates a connection to the Gemini service
-        self.client = ___
+        self.client = genai.Client(api_key=self.api_key)
 
         # Store configuration
         self.model_name = model_name
@@ -104,10 +104,10 @@ class GeminiWrapper:
         """
         # ✏️ FILL IN: Replace ___ to save the persona description
         # 💡 HINT: self.persona = persona_description
-        self.persona = ___
+        self.persona = persona_description
         # ✏️ FILL IN: Replace ___ with the condition to check if we should print
         # 💡 HINT: self.verbose
-        if ___:
+        if self.verbose:
             preview = persona_description[:80] + "..." if len(persona_description) > 80 else persona_description
             print(f"✅ Persona set: {preview}")
 
@@ -134,10 +134,10 @@ class GeminiWrapper:
         # Build full prompt with persona if set
         # ✏️ FILL IN: Replace ___ with the condition — do we have a persona?
         # 💡 HINT: full_prompt = f"SYSTEM: {self.persona}\n\nUSER: {prompt}" if self.persona else prompt
-        full_prompt = f"SYSTEM: {self.persona}\n\nUSER: {prompt}" if ___ else prompt
+        full_prompt = f"SYSTEM: {self.persona}\n\nUSER: {prompt}" if self.persona else prompt
         # ✏️ FILL IN: Replace ___ — use the passed-in temperature, or fall back to self.temperature
         # 💡 HINT: temperature if temperature is not None else self.temperature
-        temp = ___
+        temp = temperature if temperature is not None else self.temperature
 
         try:
             # google.genai generation call (use generate_content)
@@ -170,10 +170,10 @@ class GeminiWrapper:
             # 💡 HINT: keys are 'prompt', 'response', 'temperature', 'model'
             #          values are: prompt, text, temp, self.model_name
             self.history.append({
-                'prompt': ___,
-                'response': ___,
-                'temperature': ___,
-                'model': ___
+                'prompt': prompt,
+                'response': text,
+                'temperature': temp,
+                'model': self.model_name
             })
 
             return text or ""
@@ -193,7 +193,7 @@ class GeminiWrapper:
 
         # ✏️ FILL IN: Replace ___ with the message the user sent
         # 💡 HINT: self._chat_transcript.append({"role": "user", "text": message})
-        self._chat_transcript.append({"role": "user", "text": ___})
+        self._chat_transcript.append({"role": "user", "text": message})
         # Build a chat-style prompt
         convo = []
         if self.persona:
@@ -206,10 +206,10 @@ class GeminiWrapper:
 
         # ✏️ FILL IN: Replace ___ with the prompt variable built above
         # 💡 HINT: self.generate(prompt)
-        reply = self.generate(___)
+        reply = self.generate(prompt)
         # ✏️ FILL IN: Replace ___ with the reply we just got
         # 💡 HINT: self._chat_transcript.append({"role": "assistant", "text": reply})
-        self._chat_transcript.append({"role": "assistant", "text": ___})
+        self._chat_transcript.append({"role": "assistant", "text": reply})
         return reply
 
     def clear_history(self) -> None:
@@ -220,7 +220,7 @@ class GeminiWrapper:
         """
         # ✏️ FILL IN: Replace ___ with an empty list to clear history
         # 💡 HINT: self.history = []
-        self.history = ___
+        self.history = []
         if hasattr(self, '_chat_transcript'):
             self._chat_transcript = []
         if self.verbose:
@@ -235,7 +235,7 @@ class GeminiWrapper:
         """
         # ✏️ FILL IN: Replace ___ with the history list
         # 💡 HINT: return self.history
-        return ___
+        return self.history
 
     def get_stats(self) -> Dict:
         """
@@ -248,10 +248,10 @@ class GeminiWrapper:
         # 💡 HINT: model=self.model_name, temperature=self.temperature,
         #          total_interactions=len(self.history), has_persona=self.persona is not None
         return {
-            'model': ___,
-            'temperature': ___,
-            'total_interactions': ___,
-            'has_persona': ___
+            'model': self.model_name,
+            'temperature': self.temperature,
+            'total_interactions': len(self.history),
+            'has_persona': self.persona is not None
         }
 
 

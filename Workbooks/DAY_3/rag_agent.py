@@ -104,7 +104,7 @@ class RAGAgent:
         # ✏️ FILL IN: Replace ___ with gemini_api_key
         # 💡 HINT: self.llm = GeminiWrapper(api_key=gemini_api_key, model_name="gemini-2.5-flash", temperature=temperature)
         self.llm = GeminiWrapper(
-            api_key=___,
+            api_key=GeminiWrapper(api_key=gemini_api_key),
             model_name="gemini-2.5-flash",
             temperature=temperature
         )
@@ -139,10 +139,10 @@ class RAGAgent:
         """
         # ✏️ FILL IN: Replace ___ with knowledge_base
         # 💡 HINT: self.knowledge_base = knowledge_base
-        self.knowledge_base = ___
+        self.knowledge_base = knowledge_base
         # ✏️ FILL IN: Replace ___ with knowledge_base.get_stats()
         # 💡 HINT: stats = knowledge_base.get_stats()
-        stats = ___
+        stats = knowledge_base.get_stats()
         print(f"✅ Knowledge base connected!")
         print(f"   Collection: {stats['collection_name']}")
         print(f"   Chunks available: {stats['total_chunks']}\n")
@@ -162,13 +162,13 @@ class RAGAgent:
         """
         # ✏️ FILL IN: Replace ___ with the condition that checks no KB is connected
         # 💡 HINT: not self.knowledge_base
-        if ___:
+        if not self.knowledge_base:
             print("⚠️  No knowledge base connected!")
             return []
         
         # ✏️ FILL IN: Replace ___ to call query on the knowledge base
         # 💡 HINT: self.knowledge_base.query(query, top_k=top_k)
-        results = ___
+        results = self.knowledge_base.query(query, top_k=top_k)
         return results
     
     def build_prompt_with_context(self, query: str, context_chunks: List[Dict]) -> str:
@@ -192,7 +192,7 @@ class RAGAgent:
         """
         # ✏️ FILL IN: Replace ___ with the condition meaning 'no chunks were found'
         # 💡 HINT: not context_chunks
-        if ___:
+        if not context_chunks:
             return f"""The user asked: "{query}"
 
 You don't have any relevant information in your knowledge base to answer this question.
@@ -205,7 +205,7 @@ that the user might need to provide relevant documents or ask a different questi
         
         # ✏️ FILL IN: Replace ___ with context_chunks to loop through them
         # 💡 HINT: for i, chunk in enumerate(context_chunks, 1):
-        for i, chunk in enumerate(___, 1):
+        for i, chunk in enumerate(context_chunks, 1):
             source = chunk['metadata'].get('source', 'Unknown Source')
             source_type = chunk['metadata'].get('source_type', '')
             
@@ -217,7 +217,7 @@ that the user might need to provide relevant documents or ask a different questi
 === USER QUESTION ===
 
 # ✏️ FILL IN: Replace ___ with the user's question variable (hint: query)
-{___}
+{query}
 
 === INSTRUCTIONS ===
 
@@ -271,7 +271,7 @@ Your answer:"""
         
         # ✏️ FILL IN: Replace ___ to call retrieve_context with the right arguments
         # 💡 HINT: self.retrieve_context(query, top_k=top_k)
-        context_chunks = ___
+        context_chunks = self.retrieve_context(query, top_k=top_k)
         
         if context_chunks:
             if verbose:
@@ -290,7 +290,7 @@ Your answer:"""
         
         # ✏️ FILL IN: Replace ___ to call build_prompt_with_context
         # 💡 HINT: self.build_prompt_with_context(query, context_chunks)
-        prompt = ___
+        prompt = self.build_prompt_with_context(query, context_chunks)
         
         if verbose:
             print(f"   ✅ Prompt ready ({len(prompt)} characters)")
@@ -301,7 +301,7 @@ Your answer:"""
         
         # ✏️ FILL IN: Replace ___ to generate an answer using the LLM
         # 💡 HINT: self.llm.generate(prompt)
-        answer = ___
+        answer = self.llm.generate(prompt)
         
         if verbose:
             print(f"   ✅ Answer generated ({len(answer)} characters)\n")
@@ -311,8 +311,8 @@ Your answer:"""
         # ✏️ FILL IN: Replace the ___ values below
         # 💡 HINT: 'query'=query, 'answer'=answer
         result = {
-            'query': ___,
-            'answer': ___,
+            'query': query,
+            'answer': answer,
             'sources': [
                 {
                     'text': chunk['text'][:300] + '...' if len(chunk['text']) > 300 else chunk['text'],
@@ -344,11 +344,11 @@ Your answer:"""
             try:
                 # ✏️ FILL IN: Replace ___ with the text shown to the user as a prompt
                 # 💡 HINT: input("You: ").strip()
-                question = input(___).strip()
+                question = input("you: ").strip()
                 
                 # ✏️ FILL IN: Replace ___ with the list of exit words
                 # 💡 HINT: ['quit', 'exit', 'q']
-                if question.lower() in ___:
+                if question.lower() in ['quit', 'exit', 'q']:
                     print("\n👋 Thanks for chatting! Goodbye!")
                     break
                 

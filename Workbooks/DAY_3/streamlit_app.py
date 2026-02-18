@@ -74,18 +74,18 @@ def init_session_state():
     """
     # ✏️ FILL IN: Replace ___ with 'agent'
     # 💡 HINT: if 'agent' not in st.session_state:
-    if ___ not in st.session_state:
+    if 'agent' not in st.session_state:
         st.session_state.agent = None
     
     # ✏️ FILL IN: Replace ___ with an empty list []
     # 💡 HINT: st.session_state.messages = []
     if 'messages' not in st.session_state:
-        st.session_state.messages = ___
+        st.session_state.messages = []
     
     # ✏️ FILL IN: Replace ___ with None
     # 💡 HINT: st.session_state.kb = None
     if 'kb' not in st.session_state:
-        st.session_state.kb = ___
+        st.session_state.kb = None
     
     if 'auto_initialized' not in st.session_state:
         st.session_state.auto_initialized = False
@@ -102,7 +102,7 @@ def main():
     st.set_page_config(
         # ✏️ FILL IN: Replace ___ with the title string "GDG Knowledge Agent"
         # 💡 HINT: page_title="GDG Knowledge Agent"
-        page_title=___,
+        page_title="GDG knowledge agent",
         page_icon="https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_1200,q_100,w_1200/v1/gcs/platform-data-goog/contentbuilder/GDG_Bevy_SocialSharingThumbnail_KFxxrrs.png",
         layout="wide",  # Use full screen width
         initial_sidebar_state="expanded"
@@ -147,7 +147,7 @@ def main():
     
     # ✏️ FILL IN: Replace ___ with the page title string
     # 💡 HINT: st.title("GDG Knowledge Agent")
-    st.title(___)
+    st.title("GDG RAG")
     st.markdown("*Powered by Retrieval-Augmented Generation (RAG) with Gemini AI*")
     
     st.markdown("---")
@@ -169,7 +169,7 @@ def main():
             # 💡 HINT: type="password"
             api_key = st.text_input(
                 "Gemini API Key",
-                type=___,
+                type="password",
                 help="Get your free key from https://aistudio.google.com/app/apikey",
                 placeholder="Enter your API key here..."
             )
@@ -195,7 +195,7 @@ def main():
             # Initialize button
             # ✏️ FILL IN: Replace ___ with the button label "🚀 Initialize Agent"
             # 💡 HINT: st.button("🚀 Initialize Agent", type="primary", use_container_width=True)
-            if st.button(___, type="primary", use_container_width=True):
+            if st.button("Initialize", type="primary", use_container_width=True):
                 if not api_key:
                     st.error("⚠️ Please provide your Gemini API key or set GEMINI_API_KEY environment variable!")
                 else:
@@ -237,7 +237,7 @@ def main():
             accept_multiple_files=True,
             # ✏️ FILL IN: Replace ___ with the list of accepted file types
             # 💡 HINT: ['txt', 'md']
-            type=___,
+            type=['txt','md'],
             help="Upload .txt or .md files containing information you want the agent to learn"
         )
         
@@ -253,7 +253,7 @@ def main():
                             # Read text file content
                             # ✏️ FILL IN: Replace ___ with the encoding string
                             # 💡 HINT: 'utf-8'
-                            text = file.read().decode(___)
+                            text = file.read().decode('utf-8')
                             
                             # Add to knowledge base
                             st.session_state.kb.add_document(
@@ -314,7 +314,7 @@ def main():
                         st.session_state.kb.add_document(
                             text,
                             metadata={
-                                'source': ___,
+                                'source': gdg_url,
                                 'type': 'web-scraped',
                                 'fetched_at': str(os.popen('echo %date% %time%').read().strip())
                             }
@@ -334,7 +334,7 @@ def main():
             st.header("📊 Knowledge Base Stats")
             # ✏️ FILL IN: Replace ___ to call get_stats on the knowledge base
             # 💡 HINT: st.session_state.kb.get_stats()
-            stats = ___
+            stats = st.session_state.kb.get_stats()
             
             col1, col2 = st.columns(2)
             
@@ -474,7 +474,7 @@ def main():
                         # Get RAG response
                         # ✏️ FILL IN: Replace ___ with the user's message variable
                         # 💡 HINT: st.session_state.agent.answer(prompt, verbose=False)
-                        result = st.session_state.agent.answer(___, verbose=False)
+                        result = st.session_state.agent.answer(prompt, verbose=False)
                         
                         # Display answer
                         st.markdown(result['answer'])
@@ -534,7 +534,7 @@ def main():
         if st.session_state.messages:
             # ✏️ FILL IN: Replace ___ with the button label "🗑️ Clear Chat History"
             # 💡 HINT: st.button("🗑️ Clear Chat History")
-            if st.button(___):
+            if st.button("clear chat"):
                 st.session_state.messages = []
                 st.rerun()
 
